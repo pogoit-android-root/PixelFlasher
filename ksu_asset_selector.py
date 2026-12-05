@@ -234,7 +234,11 @@ class KsuAssetSelectorDialog(wx.Dialog):
 # ============================================================================
 #                  Function show_ksu_asset_selector
 # ============================================================================
-def show_ksu_asset_selector(parent, assets, title=_("Select KSU Asset"), message=_("Select a KSU asset:"), suggested_asset=None, initial_filter=None):
+def show_ksu_asset_selector(parent, assets, title=None, message=None, suggested_asset=None, initial_filter=None):
+    if title is None:
+        title = _("Select KSU Asset")
+    if message is None:
+        message = _("Select a KSU asset:")
     dialog = KsuAssetSelectorDialog(parent, assets, title, message, suggested_asset, initial_filter)
 
     if dialog.ShowModal() == wx.ID_OK:

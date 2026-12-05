@@ -168,8 +168,8 @@ class LogcatPanel(wx.Panel):
         priority_sizer = wx.StaticBoxSizer(priority_box, wx.VERTICAL)
 
         priorities = [
-            ("V", "_(Verbose (default for specific tag))"),
-            ("D", "_(Debug (default for *))"),
+            ("V", _("Verbose (default for specific tag)")),
+            ("D", _("Debug (default for *)")),
             ("I", _("Info")),
             ("W", _("Warn")),
             ("E", _("Error")),
@@ -338,8 +338,10 @@ class LogcatPanel(wx.Panel):
 #                               Class LogcatDialog
 # ============================================================================
 class LogcatDialog(wx.Dialog):
-    def __init__(self, parent, title=_("Logcat")):
+    def __init__(self, parent, title=None):
         from ui_scaling import dip, attach_window_geometry
+        if title is None:
+            title = _("Logcat")
         wx.Dialog.__init__(self, parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
 
         self.panel = LogcatPanel(self)

@@ -46,6 +46,7 @@ import wx.lib.wxpTag
 import images as images
 from phone import get_connected_devices
 from runtime import *
+from i18n import _
 from ui_scaling import (
     dip,
     dip_size,
@@ -72,7 +73,7 @@ class ListCtrl(wx.ListCtrl, listmix.ListCtrlAutoWidthMixin):
 class Wireless(wx.Dialog, listmix.ColumnSorterMixin):
     def __init__(self, *args, **kwargs):
         wx.Dialog.__init__(self, *args, **kwargs, style = wx.RESIZE_BORDER | wx.DEFAULT_DIALOG_STYLE)
-        self.SetTitle("ADB Wireless")
+        self.SetTitle(_("ADB Wireless"))
         self.history = {}
         self.load_history()
 
@@ -95,33 +96,33 @@ class Wireless(wx.Dialog, listmix.ColumnSorterMixin):
         self.ip_ctrl = make_search_ctrl(self, style=wx.TE_LEFT)
         self.ip_ctrl.SetMinSize(dip_size(self, 200, -1))
         self.ip_ctrl.ShowCancelButton(True)
-        self.ip_ctrl.SetDescriptiveText("IP/Hostname")
+        self.ip_ctrl.SetDescriptiveText(_("IP/Hostname"))
         self.ip_ctrl.ShowSearchButton(False)
 
         self.port = make_search_ctrl(self, style=wx.TE_LEFT)
         self.port.ShowCancelButton(True)
-        self.port.SetDescriptiveText("Port (Default:5555)")
+        self.port.SetDescriptiveText(_("Port (Default:5555)"))
         self.port.ShowSearchButton(False)
 
         self.pairing_code = make_search_ctrl(self, style=wx.TE_LEFT)
         self.pairing_code.ShowCancelButton(True)
-        self.pairing_code.SetDescriptiveText("Pairing Code")
+        self.pairing_code.SetDescriptiveText(_("Pairing Code"))
         self.pairing_code.ShowSearchButton(False)
 
-        self.connect_button = make_button(self, wx.ID_ANY, u"Connect", wx.DefaultPosition, wx.DefaultSize, 0, variant="primary")
-        self.connect_button.SetToolTip(u"Connect to device")
+        self.connect_button = make_button(self, wx.ID_ANY, _("Connect"), wx.DefaultPosition, wx.DefaultSize, 0, variant="primary")
+        self.connect_button.SetToolTip(_("Connect to device"))
         self.connect_button.Disable()
 
-        self.disconnect_button = make_button(self, wx.ID_ANY, u"Disconnect", wx.DefaultPosition, wx.DefaultSize, 0)
-        self.disconnect_button.SetToolTip(u"Disconnect device")
+        self.disconnect_button = make_button(self, wx.ID_ANY, _("Disconnect"), wx.DefaultPosition, wx.DefaultSize, 0)
+        self.disconnect_button.SetToolTip(_("Disconnect device"))
         self.disconnect_button.Disable()
 
-        self.pair_button = make_button(self, wx.ID_ANY, u"Pair", wx.DefaultPosition, wx.DefaultSize, 0)
-        self.pair_button.SetToolTip(u"Pairs with device (only needed once per device)")
+        self.pair_button = make_button(self, wx.ID_ANY, _("Pair"), wx.DefaultPosition, wx.DefaultSize, 0)
+        self.pair_button.SetToolTip(_("Pairs with device (only needed once per device)"))
         self.pair_button.Disable()
 
-        self.close_button = make_button(self, wx.ID_ANY, u"Close", wx.DefaultPosition, wx.DefaultSize, 0)
-        self.close_button.SetToolTip(u"Closes this dialog")
+        self.close_button = make_button(self, wx.ID_ANY, _("Close"), wx.DefaultPosition, wx.DefaultSize, 0)
+        self.close_button.SetToolTip(_("Closes this dialog"))
 
         pad = dip(self, 10)
         vSizer = wx.BoxSizer(wx.VERTICAL)
@@ -182,27 +183,27 @@ class Wireless(wx.Dialog, listmix.ColumnSorterMixin):
             info.Align = 0
             info.Width = -1
             info.SetWidth(-1)
-            info.Text = "Date"
+            info.Text = _("Date")
             self.list.InsertColumn(0, info)
 
             info.Align = wx.LIST_FORMAT_LEFT # 0
-            info.Text = "Action"
+            info.Text = _("Action")
             self.list.InsertColumn(1, info)
 
             info.Align = wx.LIST_FORMAT_LEFT # 0
-            info.Text = "IP/Hostname"
+            info.Text = _("IP/Hostname")
             self.list.InsertColumn(2, info)
 
             info.Align = wx.LIST_FORMAT_LEFT # 0
-            info.Text = "Port"
+            info.Text = _("Port")
             self.list.InsertColumn(3, info)
 
             info.Align = wx.LIST_FORMAT_LEFT # 0
-            info.Text = "Pairing Code"
+            info.Text = _("Pairing Code")
             self.list.InsertColumn(4, info)
 
             info.Align = wx.LIST_FORMAT_LEFT # 0
-            info.Text = "Note"
+            info.Text = _("Note")
             self.list.InsertColumn(5, info)
 
             itemDataMap = {}

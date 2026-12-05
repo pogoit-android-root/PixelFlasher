@@ -42,7 +42,7 @@ from ui_scaling import dip, dip_size, attach_window_geometry, make_button, make_
 # ============================================================================
 class DownloadProgressWindow(wx.Frame):
     def __init__(self, parent):
-        wx.Frame.__init__(self, parent, title="Downloads Progress", style=wx.DEFAULT_FRAME_STYLE | wx.FRAME_FLOAT_ON_PARENT)
+        wx.Frame.__init__(self, parent, title=_("Downloads Progress"), style=wx.DEFAULT_FRAME_STYLE | wx.FRAME_FLOAT_ON_PARENT)
 
         self.parent = parent
 

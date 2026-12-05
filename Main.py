@@ -526,7 +526,7 @@ class GoogleImagesMenu(GoogleImagesBaseMenu):
                             self.bind_download_event(beta_menu_item, url)
                             beta_menu_item.SetBitmap(images.beta_24.GetBitmap())
 
-                    beta_menu_item = device_menu.AppendSubMenu(beta_menu, "Beta")
+                    beta_menu_item = device_menu.AppendSubMenu(beta_menu, _("Beta"))
                     beta_menu_item.SetBitmap(images.beta_24.GetBitmap())
 
                 # Handle Canary downloads if they exist
@@ -542,7 +542,7 @@ class GoogleImagesMenu(GoogleImagesBaseMenu):
                             url = canary_entry.get('url')
                             self.bind_download_event(canary_menu_item, url)
                             canary_menu_item.SetBitmap(images.canary_24.GetBitmap())
-                    canary_menu_item = device_menu.AppendSubMenu(canary_menu, "Canary - Factory")
+                    canary_menu_item = device_menu.AppendSubMenu(canary_menu, _("Canary - Factory"))
                     canary_menu_item.SetBitmap(images.canary_24.GetBitmap())
 
                 # Handle All Betas submenu
@@ -558,7 +558,7 @@ class GoogleImagesMenu(GoogleImagesBaseMenu):
                             url = beta_entry.get('url')
                             self.bind_download_event(all_betas_menu_item, url)
                             all_betas_menu_item.SetBitmap(images.all_betas_24.GetBitmap())
-                    all_betas_menu_item = device_menu.AppendSubMenu(all_betas_menu, "All Betas - Factory")
+                    all_betas_menu_item = device_menu.AppendSubMenu(all_betas_menu, _("All Betas - Factory"))
                     all_betas_menu_item.SetBitmap(images.all_betas_24.GetBitmap())
 
                 if device_type == 'phone':
@@ -686,16 +686,16 @@ class GoogleImagesPopupMenu(GoogleImagesBaseMenu):
                                 menu_item.SetBitmap(images.all_betas_24.GetBitmap())
 
             with contextlib.suppress(Exception):
-                ota_menu_item = self.AppendSubMenu(submenu_ota, "OTA")
-                factory_menu_item = self.AppendSubMenu(submenu_factory, "Factory")
+                ota_menu_item = self.AppendSubMenu(submenu_ota, _("OTA"))
+                factory_menu_item = self.AppendSubMenu(submenu_factory, _("Factory"))
                 if submenu_beta:
-                    beta_menu_item = self.AppendSubMenu(submenu_beta, "Beta")
+                    beta_menu_item = self.AppendSubMenu(submenu_beta, _("Beta"))
                     beta_menu_item.SetBitmap(images.beta_24.GetBitmap())
                 if submenu_canary:
-                    canary_menu_item = self.AppendSubMenu(submenu_canary, "Canary - Factory")
+                    canary_menu_item = self.AppendSubMenu(submenu_canary, _("Canary - Factory"))
                     canary_menu_item.SetBitmap(images.canary_24.GetBitmap())
                 if submenu_all_betas:
-                    all_betas_menu_item = self.AppendSubMenu(submenu_all_betas, "All Betas - Factory")
+                    all_betas_menu_item = self.AppendSubMenu(submenu_all_betas, _("All Betas - Factory"))
                     all_betas_menu_item.SetBitmap(images.all_betas_24.GetBitmap())
                 if download_flag:
                     ota_menu_item.SetBitmap(images.download_24.GetBitmap())
@@ -935,7 +935,7 @@ class PixelFlasher(wx.Frame):
                             firmware_hash = sha256(self.config.firmware_path)
                             self.config.firmware_sha256 = firmware_hash
                         print(f"Firmware SHA-256: {firmware_hash}")
-                        self.firmware_picker.SetToolTip(f"SHA-256: {firmware_hash}")
+                        self.firmware_picker.SetToolTip(_("SHA-256: %s") % firmware_hash)
                         # Check to see if the first 8 characters of the checksum is in the filename, Google published firmwares do have this.
                         if firmware_hash[:8] in self.config.firmware_path:
                             print(f"✅ Expected to match {firmware_hash[:8]} in the firmware filename and did. This is good!")
@@ -989,7 +989,7 @@ class PixelFlasher(wx.Frame):
                     else:
                         rom_hash = sha256(self.config.custom_rom_path)
                         self.config.rom_sha256 = rom_hash
-                    self.custom_rom.SetToolTip(f"SHA-256: {rom_hash}")
+                    self.custom_rom.SetToolTip(_("SHA-256: %s") % rom_hash)
             except Exception as e:
                 print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Encountered an error while checking for custom rom during initialization.")
                 traceback.print_exc()
@@ -1146,6 +1146,7 @@ class PixelFlasher(wx.Frame):
         if set_language(lang_code):
             # Save the language to configuration
             self.config.language = lang_code
+            set_config(self.config)
             self.config.save(get_config_file_path())
 
             # Update menu items
@@ -1157,13 +1158,27 @@ class PixelFlasher(wx.Frame):
             if lang_menu != wx.NOT_FOUND:
                 self.menuBar.SetMenuLabel(lang_menu, _("&Language"))
 
-            # Display a message to the user
-            wx.MessageBox(_("Language changed to %s. A restart is required for translations to apply.") %
-                            self.get_language_name(lang_code), _("Language Changed"))
-
             print(f"Language changed to {lang_code}, a PixelFlasher restart is required.")
+            self.prompt_restart_for_language(lang_code)
             return True
         return False
+
+    # -----------------------------------------------
+    #           prompt_restart_for_language
+    # -----------------------------------------------
+    def prompt_restart_for_language(self, lang_code, parent=None):
+        """Notify user of language change and offer a Restart Now button."""
+        dlg_parent = parent if parent is not None else self
+        choice = show_confirm_dialog(
+            dlg_parent,
+            _("Language Changed"),
+            _("Language changed to %s. A restart is required for translations to apply.") % self.get_language_name(lang_code),
+            yes_label=_("Restart Now"),
+            no_label=_("Later"),
+        )
+
+        if choice == wx.ID_YES:
+            wx.CallAfter(self.restart_app)
 
     # -----------------------------------------------
     #           on_theme_change
@@ -1510,15 +1525,15 @@ class PixelFlasher(wx.Frame):
             if self.config.toolbar['visible']['reboot_system'] or self.config.toolbar['visible']['reboot_bootloader'] or (self.config.toolbar['visible']['reboot_recovery'] and self.config.advanced_options) or (self.config.toolbar['visible']['reboot_recovery_interactive'] and self.config.advanced_options) or (self.config.toolbar['visible']['reboot_safe_mode'] and self.config.advanced_options) or (self.config.toolbar['visible']['reboot_download'] and self.config.advanced_options) or (self.config.toolbar['visible']['reboot_sideload'] and self.config.advanced_options) or (self.config.toolbar['visible']['reboot_fastbootd'] and self.config.advanced_options):
                 tb.AddSeparator()
 
-            # Manage Magisk Settings (json file knows this and magisk_modules)
+            # Manage Modules / Magisk Settings (json file knows this as magisk_modules)
             if self.config.toolbar['visible']['magisk_modules']:
-                tb.AddTool(toolId=200, label=_("Magisk"), bitmap=_tb_icon(images.magisk_64), bmpDisabled=null_bmp, kind=wx.ITEM_NORMAL, shortHelp=_("Manage Magisk modules and settings"), longHelp=_("Manage Magisk modules and settings"), clientData=None)
+                tb.AddTool(toolId=200, label=_("Modules"), bitmap=_tb_icon(images.modules_64), bmpDisabled=null_bmp, kind=wx.ITEM_NORMAL, shortHelp=_("Manage Modules / Magisk Settings"), longHelp=_("Manage Modules / Magisk Settings"), clientData=None)
                 self.Bind(wx.EVT_TOOL, self.OnToolClick, id=200)
                 self.Bind(wx.EVT_TOOL_RCLICKED, self.OnToolRClick, id=200)
 
             # Download and Install Magisk Manager
             if self.config.toolbar['visible']['install_magisk']:
-                tb.AddTool(toolId=210, label=_("Rooting App"), bitmap=_tb_icon(images.install_magisk_64), bmpDisabled=null_bmp, kind=wx.ITEM_NORMAL, shortHelp=_("Download / Install rooting app like Magisk or KernelSU* or APatch or SukiSU or Wild_KSU"), longHelp=_("Download / Install rooting app like Magisk or KernelSU or APatch or SukiSU or Wild_KSU"), clientData=None)
+                tb.AddTool(toolId=210, label=_("Rooting App"), bitmap=_tb_icon(images.install_magisk_64), bmpDisabled=null_bmp, kind=wx.ITEM_NORMAL, shortHelp=_("Download / Install rooting app like Magisk or KernelSU* or APatch or SukiSU or Wild_KSU or BakaSU"), longHelp=_("Download / Install rooting app like Magisk or KernelSU* or APatch or SukiSU or Wild_KSU or BakaSU"), clientData=None)
                 self.Bind(wx.EVT_TOOL, self.OnToolClick, id=210)
                 self.Bind(wx.EVT_TOOL_RCLICKED, self.OnToolRClick, id=210)
 
@@ -1993,12 +2008,12 @@ class PixelFlasher(wx.Frame):
         self.push_menu.SetBitmap(images.push_cart_24.GetBitmap())
         # separator
         device_menu.AppendSeparator()
-        # Magisk Settings
-        self.magisk_menu = device_menu.Append(wx.ID_ANY, _("Magisk"), _("Manage Magisk modules and settings"))
-        self.magisk_menu.SetBitmap(images.magisk_24.GetBitmap())
+        # Manage Modules / Magisk Settings
+        self.magisk_menu = device_menu.Append(wx.ID_ANY, _("Modules"), _("Manage Modules / Magisk Settings"))
+        self.magisk_menu.SetBitmap(images.modules_24.GetBitmap())
         self.Bind(wx.EVT_MENU, self._on_magisk, self.magisk_menu)
         # Install Magisk
-        self.install_magisk_menu = device_menu.Append(wx.ID_ANY, _("Rooting App"), _("Download / Install rooting app like Magisk or KernelSU* or APatch or SukiSU or Wild_KSU"))
+        self.install_magisk_menu = device_menu.Append(wx.ID_ANY, _("Rooting App"), _("Download / Install rooting app like Magisk or KernelSU* or APatch or SukiSU or Wild_KSU or BakaSU"))
         self.install_magisk_menu.SetBitmap(images.install_magisk_24.GetBitmap())
         self.Bind(wx.EVT_MENU, self._on_rooting_app, self.install_magisk_menu)
         # Magisk Backup Manager
@@ -2125,7 +2140,7 @@ class PixelFlasher(wx.Frame):
         tb_buttons_menu.Append(140, _("Reboot to Safe Mode"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.reboot_safe_mode_24))
         tb_buttons_menu.Append(150, _("Reboot to Download"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.reboot_download_24))
         tb_buttons_menu.Append(160, _("Reboot to Sideload"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.reboot_sideload_24))
-        tb_buttons_menu.Append(200, _("Magisk"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.magisk_24))
+        tb_buttons_menu.Append(200, _("Modules"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.modules_24))
         tb_buttons_menu.Append(210, _("Rooting App"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.install_magisk_24))
         tb_buttons_menu.Append(220, _("Magisk Backup Manager"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.backup_24))
         tb_buttons_menu.Append(225, _("Pif Manager"), "", wx.ITEM_CHECK).SetBitmap(themed_bitmap(images.pif_24))
@@ -2478,7 +2493,12 @@ class PixelFlasher(wx.Frame):
             if new_state is not None:
                 status = "enabled" if new_state else "disabled"
                 print(f"Device {device_id} is now {status} for scanning.")
-                self.toast(_("Device Scan"), _("Device %s is now %s for scanning.") % (device_id, status))
+                toast_msg = (
+                    _("Device %s is now enabled for scanning.") % device_id
+                    if new_state
+                    else _("Device %s is now disabled for scanning.") % device_id
+                )
+                self.toast(_("Device Scan"), toast_msg)
 
     # -----------------------------------------------
     #                  _on_manage_devices
@@ -2851,7 +2871,7 @@ class PixelFlasher(wx.Frame):
                         file.write(byte_array)
                 print(f"Saved support file to: {pathname}")
             except IOError:
-                wx.LogError(f"Cannot save current data in file '{pathname}'.")
+                wx.LogError(_("Cannot save current data in file '%s'.") % pathname)
                 traceback.print_exc()
             finally:
                 self._on_spin('stop')
@@ -3040,7 +3060,7 @@ class PixelFlasher(wx.Frame):
             self.clear_device_selection()
             return -1
 
-        title = "Device Analysis Report"
+        title = _("Device Analysis Report")
         message = _("**This feature will generate a device analysis report that you could optionally post online to get assistance on Play Integrity related issues.**<br/>\n")
         message += "\n"
         message += _("There will be two versions created.<br/>\n")
@@ -3829,7 +3849,7 @@ class PixelFlasher(wx.Frame):
                 modules = device.apatch_modules_summary
                 message += f"{modules}"
                 wx.Yield()
-            elif "kernelsu" in device.su_version.lower() or "sukisu" in device.su_version.lower():
+            elif is_ksu_su_version(device.su_version):
                 k_version = device.ksu_version
                 message += f"      KSUd Version:                  {k_version}\n"
                 message += "      KSUd Modules:\n"
@@ -4015,17 +4035,32 @@ class PixelFlasher(wx.Frame):
                 print(f"⚠️ WARNING! Problematic Magisk Manager Version: {m_app_version} is installed. Advised not to use this version.")
 
             if bad_m_version and bad_m_app_version:
-                dlg = wx.MessageDialog(None, f"Magisk Version: {m_version} is detected.\nMagisk Manager Version: {m_app_version} is detected.\n\nThese versions of Magisk are known to have issues.\nRecommendation: Install stable version or one that is known to be good.",'Problematic Magisk Versions.',wx.OK | wx.ICON_EXCLAMATION)
+                dlg = wx.MessageDialog(
+                    None,
+                    _("Magisk Version: %s is detected.\nMagisk Manager Version: %s is detected.\n\nThese versions of Magisk are known to have issues.\nRecommendation: Install stable version or one that is known to be good.") % (m_version, m_app_version),
+                    _("Problematic Magisk Versions."),
+                    wx.OK | wx.ICON_EXCLAMATION,
+                )
                 puml(f":Magisk Version: {m_version} is detected\nMagisk Manager Version: {m_app_version} is detected;<<#red>>\n")
                 puml("note right:These versions of Magisk are known to have problems.")
                 result = dlg.ShowModal()
             elif bad_m_version:
-                dlg = wx.MessageDialog(None, f"Magisk Version: {m_version} is detected.\nThis version of Magisk is known to have issues.\nRecommendation: Install stable version or one that is known to be good.",'Problematic Magisk Version.',wx.OK | wx.ICON_EXCLAMATION)
+                dlg = wx.MessageDialog(
+                    None,
+                    _("Magisk Version: %s is detected.\nThis version of Magisk is known to have issues.\nRecommendation: Install stable version or one that is known to be good.") % m_version,
+                    _("Problematic Magisk Version."),
+                    wx.OK | wx.ICON_EXCLAMATION,
+                )
                 puml(f":Magisk Version: {m_version} is detected;<<#red>>\n")
                 puml("note right:This version of Magisk is known to have problems.")
                 result = dlg.ShowModal()
             elif bad_m_app_version:
-                dlg = wx.MessageDialog(None, f"Magisk Manager Version: {m_app_version} is detected.\nThis version of Magisk Manager is known to have issues.\nRecommendation: Install stable version or one that is known to be good.",'Problematic Magisk Manager Version.',wx.OK | wx.ICON_EXCLAMATION)
+                dlg = wx.MessageDialog(
+                    None,
+                    _("Magisk Manager Version: %s is detected.\nThis version of Magisk Manager is known to have issues.\nRecommendation: Install stable version or one that is known to be good.") % m_app_version,
+                    _("Problematic Magisk Manager Version."),
+                    wx.OK | wx.ICON_EXCLAMATION,
+                )
                 puml(f":Magisk Manager Version: {m_app_version} is detected;<<#red>>\n")
                 puml("note right:This version of Magisk Manager is known to have problems;\n")
                 result = dlg.ShowModal()
@@ -4305,7 +4340,8 @@ class PixelFlasher(wx.Frame):
                 self.update_slot_image('none')
             self.update_rooted_image(device.rooted)
             if device.rooted:
-                self.update_rooted_with_image(device.root_version)
+                root_app_name, _mgr_ver, _root_ver = device.get_active_rooting_app_info()
+                self.update_rooted_with_image(device.root_version, root_app_name=root_app_name)
             else:
                 self.update_rooted_with_image('Not Rooted')
         else:
@@ -4313,7 +4349,8 @@ class PixelFlasher(wx.Frame):
             self.update_slot_image('none')
             self.update_rooted_image(False)
             if device and device.rooted:
-                self.update_rooted_with_image(device.root_version)
+                root_app_name, _mgr_ver, _root_ver = device.get_active_rooting_app_info()
+                self.update_rooted_with_image(device.root_version, root_app_name=root_app_name)
 
     #-----------------------------------------------------------------------------
     #                          evaluate_condition
@@ -4593,6 +4630,8 @@ class PixelFlasher(wx.Frame):
                 self.patch_sukisu_lkm_button:           ['device_attached', 'device_mode_true_adb', 'boot_is_selected', 'boot_is_not_patched', 'is_gki'],
                 self.patch_wild_ksu_button:             ['device_attached', 'device_mode_true_adb', 'boot_is_selected', 'boot_is_not_patched', 'is_gki'],
                 self.patch_wild_ksu_lkm_button:         ['device_attached', 'device_mode_true_adb', 'boot_is_selected', 'boot_is_not_patched', 'is_gki'],
+                self.patch_bakasu_button:               ['device_attached', 'device_mode_true_adb', 'boot_is_selected', 'boot_is_not_patched', 'is_gki'],
+                self.patch_bakasu_lkm_button:           ['device_attached', 'device_mode_true_adb', 'boot_is_selected', 'boot_is_not_patched', 'is_gki'],
                 self.patch_downgrade_button:            ['boot_is_selected', 'boot_is_not_patched', 'boot_is_not_downgrade_patched'],
                 # Special handling of non-singular widgets
                 'mode_radio_button.OTA':                ['firmware_selected', 'firmware_is_ota'],
@@ -4798,7 +4837,7 @@ class PixelFlasher(wx.Frame):
                 self.config.firmware_sha256 = checksum
             else:
                 self.config.firmware_sha256 = None
-            self.firmware_picker.SetToolTip(f"SHA-256: {checksum}")
+            self.firmware_picker.SetToolTip(_("SHA-256: %s") % checksum)
             self.update_widget_states()
         except Exception as e:
             print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Encountered an error while selecting firmware")
@@ -4914,7 +4953,7 @@ class PixelFlasher(wx.Frame):
                     self.config.rom_sha256 = rom_hash
                 else:
                     self.config.rom_sha256 = None
-                self.custom_rom.SetToolTip(f"SHA-256: {rom_hash}")
+                self.custom_rom.SetToolTip(_("SHA-256: %s") % rom_hash)
                 print(f"Selected ROM {rom_file} SHA-256: {rom_hash}")
                 puml(f"note right\n{rom_file}\nSHA-256: {rom_hash}\nend note\n")
                 populate_boot_list(self)
@@ -6320,7 +6359,7 @@ class PixelFlasher(wx.Frame):
                 if self.config.unmarked_entries_path and os.path.exists(self.config.unmarked_entries_path):
                     target_path = self.config.unmarked_entries_path
 
-                with wx.DirDialog(self, "Select reference marking folder", defaultPath=target_path, style=wx.DD_DEFAULT_STYLE) as dirDialog:
+                with wx.DirDialog(self, _("Select reference marking folder"), defaultPath=target_path, style=wx.DD_DEFAULT_STYLE) as dirDialog:
                     if dirDialog.ShowModal() == wx.ID_OK:
                         target_path = dirDialog.GetPath()
                         print(f"Selected reference folder: {target_path}")
@@ -6696,6 +6735,8 @@ class PixelFlasher(wx.Frame):
                         message += f"Patched With SukiSU:      {boot.magisk_version}\n"
                     elif boot.patch_method and "wild_ksu" in boot.patch_method:
                         message += f"Patched With Wild_KSU:      {boot.magisk_version}\n"
+                    elif boot.patch_method and "bakasu" in boot.patch_method:
+                        message += f"Patched With BakaSU:      {boot.magisk_version}\n"
                     elif boot.patch_method and "apatch" in boot.patch_method:
                         message += f"Patched With Apatch:      {boot.magisk_version}\n"
                     else:
@@ -7046,6 +7087,22 @@ class PixelFlasher(wx.Frame):
         self._on_spin('stop')
 
     # -----------------------------------------------
+    #                  _on_bakasu_patch_boot
+    # -----------------------------------------------
+    def _on_bakasu_patch_boot(self, event):
+        try:
+            print("\n==============================================================================")
+            print(f" {datetime.now():%Y-%m-%d %H:%M:%S} User initiated BakaSU Patch boot")
+            print("==============================================================================")
+            self._on_spin('start')
+            patch_boot_img(self, 'BakaSU')
+            self.update_widget_states()
+        except Exception as e:
+            print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Encountered an error while patching with BakaSU")
+            traceback.print_exc()
+        self._on_spin('stop')
+
+    # -----------------------------------------------
     #                  _on_kernelsu_lkm_patch_boot
     # -----------------------------------------------
     def _on_kernelsu_lkm_patch_boot(self, event):
@@ -7090,6 +7147,22 @@ class PixelFlasher(wx.Frame):
             self.update_widget_states()
         except Exception as e:
             print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Encountered an error while patching Wild_KSU LKM")
+            traceback.print_exc()
+        self._on_spin('stop')
+
+    # -----------------------------------------------
+    #                  _on_bakasu_lkm_patch_boot
+    # -----------------------------------------------
+    def _on_bakasu_lkm_patch_boot(self, event):
+        try:
+            print("\n==============================================================================")
+            print(f" {datetime.now():%Y-%m-%d %H:%M:%S} User initiated BakaSU LKM Patch boot")
+            print("==============================================================================")
+            self._on_spin('start')
+            patch_boot_img(self, 'BakaSU_LKM')
+            self.update_widget_states()
+        except Exception as e:
+            print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Encountered an error while patching BakaSU LKM")
             traceback.print_exc()
         self._on_spin('stop')
 
@@ -7181,7 +7254,7 @@ class PixelFlasher(wx.Frame):
             print("\n==============================================================================")
             print(f" {datetime.now():%Y-%m-%d %H:%M:%S} User initiated Flash Device.")
             print("==============================================================================")
-            self.spinner_label.Label = "Please be patient ...\n\nDuring this process:\n ! Do not touch the device\n ! Do not unplug your device"
+            self.spinner_label.Label = _("Please be patient ...\n\nDuring this process:\n ! Do not touch the device\n ! Do not unplug your device")
             self._on_spin('start')
             self.flash_button.Enable(False)
             res = flash_phone(self)
@@ -7197,7 +7270,7 @@ class PixelFlasher(wx.Frame):
             self._on_spin('stop')
             self.flash_button.Enable(True)
             self.update_widget_states()
-            self.spinner_label.Label = "Please be patient ..."
+            self.spinner_label.Label = _("Please be patient ...")
         except Exception as e:
             print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Encountered an error while flashing")
             traceback.print_exc()
@@ -7243,31 +7316,40 @@ class PixelFlasher(wx.Frame):
     # -----------------------------------------------
     #                  update_rooted_with_image
     # -----------------------------------------------
-    def update_rooted_with_image(self, rooted_with):
+    def update_rooted_with_image(self, rooted_with, root_app_name=None):
         try:
-            try:
-                root_app_version, root_app = rooted_with.rsplit(":", 1)
-            except Exception as e:
-                root_app = rooted_with
+            if root_app_name:
+                root_app = root_app_name
+            else:
+                try:
+                    root_app_version, root_app = rooted_with.rsplit(":", 1)
+                except Exception as e:
+                    root_app = rooted_with
             rooted_with_image = self.rooted_with_image.GetBitmap()
             rooted_with_image_height = 0
-            self.rooted_with_image.SetToolTip(f"Rooted With: {rooted_with}")
+            if root_app_name and rooted_with and root_app_name.lower() not in str(rooted_with).lower():
+                self.rooted_with_image.SetToolTip(_("Rooted With: %s (%s)") % (root_app_name, rooted_with))
+            else:
+                self.rooted_with_image.SetToolTip(_("Rooted With: %s") % rooted_with)
 
             will_be_visible = False
-            if root_app == "MAGISKSU":
+            if root_app in ("MAGISKSU", "Magisk"):
                 self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.magisk_48, 32))
                 will_be_visible = True
             elif root_app == "KernelSU":
                 self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.kernelsu_48, 32))
                 will_be_visible = True
-            elif root_app == "KSU-Next":
+            elif root_app in ("KSU-Next", "KernelSU-Next"):
                 self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.kernelsu_next_48, 32))
                 will_be_visible = True
             elif root_app == "SukiSU":
                 self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.sukisu_48, 32))
                 will_be_visible = True
-            elif root_app == "WildKSU":
+            elif root_app in ("WildKSU", "Wild_KSU"):
                 self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.wild_ksu_48, 32))
+                will_be_visible = True
+            elif root_app == "BakaSU":
+                self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.bakasu_48, 32))
                 will_be_visible = True
             elif root_app == "APatch":
                 self.rooted_with_image.SetBitmap(make_bitmap_bundle(images.apatch_48, 32))
@@ -7492,7 +7574,7 @@ class PixelFlasher(wx.Frame):
         if list_container is not None:
             list_container.set_child(self.list)
         self._rebuild_boot_image_list()
-        self.list.InsertColumn(0, 'SHA1  ', wx.LIST_FORMAT_LEFT, width=-1)
+        self.list.InsertColumn(0, _('SHA1  '), wx.LIST_FORMAT_LEFT, width=-1)
         self.list.InsertColumn(1, _('Source SHA1  '), wx.LIST_FORMAT_LEFT, width=-1)
         self.list.InsertColumn(2, _('Package Fingerprint  '), wx.LIST_FORMAT_LEFT, width=-1)
         self.list.InsertColumn(3, _('Patched with version '), wx.LIST_FORMAT_LEFT, -1)
@@ -7542,6 +7624,8 @@ class PixelFlasher(wx.Frame):
         self.patch_sukisu_lkm_button = self.patch_button.AddFunction(_("Patch with SukiSU LKM"), lambda: self._on_sukisu_lkm_patch_boot(None), make_bitmap_bundle(images.sukisu_48, 16))
         self.patch_wild_ksu_button = self.patch_button.AddFunction(_("Patch with Wild_KSU"), lambda: self._on_wild_ksu_patch_boot(None), make_bitmap_bundle(images.wild_ksu_48, 16))
         self.patch_wild_ksu_lkm_button = self.patch_button.AddFunction(_("Patch with Wild_KSU LKM"), lambda: self._on_wild_ksu_lkm_patch_boot(None), make_bitmap_bundle(images.wild_ksu_48, 16))
+        self.patch_bakasu_button = self.patch_button.AddFunction(_("Patch with BakaSU"), lambda: self._on_bakasu_patch_boot(None), make_bitmap_bundle(images.bakasu_48, 16))
+        self.patch_bakasu_lkm_button = self.patch_button.AddFunction(_("Patch with BakaSU LKM"), lambda: self._on_bakasu_lkm_patch_boot(None), make_bitmap_bundle(images.bakasu_48, 16))
         self.patch_apatch_button = self.patch_button.AddFunction(_("Patch with APatch"), lambda: self._on_apatch_patch_boot(None), make_bitmap_bundle(images.apatch_48, 16), False)
         self.patch_apatch_manual_button = self.patch_button.AddFunction(_("Patch with APatch Alternate"), lambda: self._on_apatch_manual_patch_boot(None), make_bitmap_bundle(images.apatch_48, 16), False)
         # self.patch_custom_boot_button = self.patch_button.AddFunction(_("Patch custom boot/init_boot with Magisk"), lambda: self._on_patch_custom_boot(None), images.custom_patch_24.GetBitmap())
@@ -7550,7 +7634,7 @@ class PixelFlasher(wx.Frame):
         self.delete_boot_button = DropDownButton(parent=panel, id=wx.ID_ANY, bitmap=make_bitmap_bundle(images.delete_24, 20), label=_("Delete"), pos=wx.DefaultPosition, style=0)
         self.delete_boot_button.SetToolTip(_("Delete the selected item"))
         #
-        self.add_boot_button = DropDownButton(parent=panel, id=wx.ID_ANY, bitmap=make_bitmap_bundle(images.add_24, 20), label="Add", pos=wx.DefaultPosition, style=0)
+        self.add_boot_button = DropDownButton(parent=panel, id=wx.ID_ANY, bitmap=make_bitmap_bundle(images.add_24, 20), label=_("Add"), pos=wx.DefaultPosition, style=0)
         self.add_boot_button.SetToolTip(_("Add a new boot item"))
         self.add_boot_button.Disable()
         self.add_boot_button.Hide()
@@ -7607,7 +7691,7 @@ class PixelFlasher(wx.Frame):
 
 
         # 9th row widgets (custom flash)
-        self.live_boot_radio_button = wx.RadioButton(parent=panel, id=wx.ID_ANY, label="Live Boot", pos=wx.DefaultPosition, size=wx.DefaultSize, style=wx.RB_GROUP)
+        self.live_boot_radio_button = wx.RadioButton(parent=panel, id=wx.ID_ANY, label=_("Live Boot"), pos=wx.DefaultPosition, size=wx.DefaultSize, style=wx.RB_GROUP)
         self.live_boot_radio_button.Enable(False)
         self.live_boot_radio_button.SetToolTip(_("Live Boot to selected boot / init_boot"))
         self.flash_radio_button = wx.RadioButton(parent=panel, id=wx.ID_ANY, label=_("Flash"), pos=wx.DefaultPosition, size=wx.DefaultSize, style=0)
@@ -7836,6 +7920,7 @@ class PixelFlasher(wx.Frame):
             images.downgrade_24,
             images.sukisu_48,
             images.wild_ksu_48,
+            images.bakasu_48,
         ]
         self.il, idxs = create_scaled_image_list(self.list, sources, dip_icon_size=16)
         (
@@ -7846,6 +7931,7 @@ class PixelFlasher(wx.Frame):
             self.idx_downgrade,
             self.idx_sukisu,
             self.idx_wild_ksu,
+            self.idx_bakasu,
         ) = idxs
         self.list.SetImageList(self.il, wx.IMAGE_LIST_SMALL)
 

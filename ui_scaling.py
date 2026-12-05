@@ -39,21 +39,26 @@ import sys
 from typing import Any, Optional, Union
 import wx
 import theme
+from i18n import _
 
 
 _BUNDLE_CACHE: dict[Any, wx.BitmapBundle] = {}
 _SCALE_STEPS = (1.0, 1.25, 1.5, 1.75, 2.0, 2.5)
 
-_STOCK_BUTTON_LABELS: dict[int, str] = {
-    wx.ID_OK: "OK",
-    wx.ID_CANCEL: "Cancel",
-    wx.ID_CLOSE: "Close",
-    wx.ID_YES: "Yes",
-    wx.ID_NO: "No",
-    wx.ID_APPLY: "Apply",
-    wx.ID_SAVE: "Save",
-    wx.ID_HELP: "Help",
-}
+
+def _get_stock_button_label(stock_id: int) -> Optional[str]:
+    """Return a translated label for standard wx stock button IDs."""
+    stock_labels = {
+        wx.ID_OK: _("OK"),
+        wx.ID_CANCEL: _("Cancel"),
+        wx.ID_CLOSE: _("Close"),
+        wx.ID_YES: _("Yes"),
+        wx.ID_NO: _("No"),
+        wx.ID_APPLY: _("Apply"),
+        wx.ID_SAVE: _("Save"),
+        wx.ID_HELP: _("Help"),
+    }
+    return stock_labels.get(stock_id)
 
 
 # ============================================================================
@@ -717,11 +722,10 @@ class ModernButton(wx.Control):
         super().__init__(parent, id=id, pos=pos, size=size, style=wx.BORDER_NONE | wx.WANTS_CHARS)
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         resolved_label = label or ""
-        if not resolved_label and id in _STOCK_BUTTON_LABELS:
-            try:
-                resolved_label = wx.GetStockLabel(id, wx.STOCK_NOFLAGS) or _STOCK_BUTTON_LABELS[id]
-            except Exception:
-                resolved_label = _STOCK_BUTTON_LABELS[id]
+        if not resolved_label:
+            stock_label = _get_stock_button_label(id)
+            if stock_label is not None:
+                resolved_label = stock_label
         self._label = resolved_label
         if self._label:
             super().SetLabel(self._label)
@@ -1737,14 +1741,18 @@ def show_confirm_dialog(
     parent: Optional[wx.Window],
     title: str,
     message: str,
-    yes_label: str = "OK",
-    no_label: str = "Cancel",
+    yes_label: Optional[str] = None,
+    no_label: Optional[str] = None,
     icon_art: str = wx.ART_INFORMATION,
 ) -> int:
     """Show a modern themed confirmation dialog on Windows, or native ``wx.MessageDialog`` elsewhere.
 
     Returns ``wx.ID_YES`` when the primary action is chosen, ``wx.ID_NO`` otherwise.
     """
+    if yes_label is None:
+        yes_label = _("OK")
+    if no_label is None:
+        no_label = _("Cancel")
     if not use_modern_buttons():
         dlg = wx.MessageDialog(parent, message, title, wx.YES_NO | wx.YES_DEFAULT | wx.ICON_INFORMATION)
         with contextlib.suppress(Exception):
@@ -1773,8 +1781,12 @@ def show_confirm_dialog(
 
     btn_row = wx.BoxSizer(wx.HORIZONTAL)
     btn_row.AddStretchSpacer()
-    yes_btn = make_button(dlg, wx.ID_YES, yes_label, size=dip_size(dlg, 108, 30), variant="primary")
-    no_btn = make_button(dlg, wx.ID_NO, no_label, size=dip_size(dlg, 92, 30))
+    yes_btn = make_button(dlg, wx.ID_YES, yes_label, variant="primary")
+    no_btn = make_button(dlg, wx.ID_NO, no_label)
+    yes_best = yes_btn.GetBestSize()
+    no_best = no_btn.GetBestSize()
+    yes_btn.SetMinSize(wx.Size(max(dip(dlg, 108), yes_best.width), max(dip(dlg, 30), yes_best.height)))
+    no_btn.SetMinSize(wx.Size(max(dip(dlg, 92), no_best.width), max(dip(dlg, 30), no_best.height)))
     yes_btn.Bind(wx.EVT_BUTTON, lambda _e: dlg.EndModal(wx.ID_YES))
     no_btn.Bind(wx.EVT_BUTTON, lambda _e: dlg.EndModal(wx.ID_NO))
     btn_row.Add(yes_btn, 0, wx.RIGHT, dip(dlg, 8))

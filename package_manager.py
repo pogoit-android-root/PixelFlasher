@@ -446,35 +446,35 @@ class PackageManager(wx.Dialog, listmix.ColumnSorterMixin):
         info.Align = 0
         info.Width = -1
         info.SetWidth(-1)
-        info.Text = "Package"
+        info.Text = _("Package")
         self.list.InsertColumn(0, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Type"
+        info.Text = _("Type")
         self.list.InsertColumn(1, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Installed"
+        info.Text = _("Installed")
         self.list.InsertColumn(2, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Enabled"
+        info.Text = _("Enabled")
         self.list.InsertColumn(3, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "User 0"
+        info.Text = _("User 0")
         self.list.InsertColumn(4, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Denylist"
+        info.Text = _("Denylist")
         self.list.InsertColumn(5, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "UID"
+        info.Text = _("UID")
         self.list.InsertColumn(6, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Name"
+        info.Text = _("Name")
         self.list.InsertColumn(7, info)
 
         itemDataMap = {}
@@ -1329,7 +1329,7 @@ class PackageManager(wx.Dialog, listmix.ColumnSorterMixin):
         pkg = self.list.GetItem(index).Text
         uid = self.list.GetItem(index, 6).Text
         label = self.list.GetItem(index, 7).Text
-        text = f"Set SU Permission for: {pkg} {uid} {label}"
+        text = _("Set SU Permission for: %s %s %s") % (pkg, uid, label)
         print(f"{text} ...")
 
         # Popup a small dialog to display SU Permission selection

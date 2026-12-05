@@ -48,6 +48,7 @@ DEFAULT_ROOTING_APP_PACKAGES = {
     'ksu_next': 'com.rifsxd.ksunext',
     'sukisu': 'com.sukisu.nova',
     'wild_ksu': 'com.twj.wksu',
+    'bakasu': 'com.resukisu.resukisu',
     'apatch': 'me.bmax.apatch',
     'apatch_next': 'me.garfieldhan.apatch.next'
 }

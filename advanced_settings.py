@@ -98,6 +98,7 @@ class AdvancedSettings(wx.Dialog):
             'ksu_next': _("KernelSU-Next Package Name"),
             'sukisu': _("SukiSU Package Name"),
             'wild_ksu': _("Wild_KSU Package Name"),
+            'bakasu': _("BakaSU Package Name"),
             'apatch': _("APatch Package Name"),
             'apatch_next': _("APatch Next Package Name")
         }

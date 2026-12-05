@@ -189,7 +189,7 @@ class MyToolsDialog(wx.Dialog):
     def PopulateList(self):
         try:
             self.list.ClearAll()  # Clear existing items and columns
-            self.list.InsertColumn(0, "Tools", width=wx.LIST_AUTOSIZE_USEHEADER)
+            self.list.InsertColumn(0, _("Tools"), width=wx.LIST_AUTOSIZE_USEHEADER)
 
             min_width = 250  # Minimum column width
             max_width = 500  # Maximum column width

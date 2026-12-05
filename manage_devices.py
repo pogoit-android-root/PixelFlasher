@@ -50,7 +50,9 @@ from ui_scaling import dip, attach_window_geometry, make_button, make_divider, m
 #                            Class ManageDevicesDialog
 # ============================================================================
 class ManageDevicesDialog(wx.Dialog):
-    def __init__(self, parent, title=_("Manage Devices")):
+    def __init__(self, parent, title=None):
+        if title is None:
+            title = _("Manage Devices")
         super().__init__(parent, title=title, style=wx.RESIZE_BORDER | wx.DEFAULT_DIALOG_STYLE)
         self.devices = {}
         self.load_devices()

@@ -57,30 +57,11 @@ from ui_scaling import dip, dip_size, attach_window_geometry, make_button
 #                               Class AboutDlg
 # ============================================================================
 class AboutDlg(wx.Dialog):
-    text = '''
-<center>
-    <img src="{0}/images/icon-dark-64.png" width="64" height="64" alt="PixelFlasher">
-
-    <h1>PixelFlasher</h1>
-    <p>By Badabing</p>
-    <h3>Version {1}</h3>
-
-    {2}
-
-    <p>Fork the <a style="color: {3};" href="https://github.com/badabing2005/PixelFlasher/fork">project on
-    GitHub</a> and help improve it for all!</p>
-
-    <p> Beware! </p>
-    <p> If you are asked to donate or pay money for this program, check your source. </p>
-    <p> This program is free, will always remain totally free, ad free, even donation free.</p>
-</center>
-'''
-
     # ------------------------------------------------------------------
     #                       Function __init__
     # ------------------------------------------------------------------
     def __init__(self, parent):
-        wx.Dialog.__init__(self, parent, wx.ID_ANY, "About PixelFlasher", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        wx.Dialog.__init__(self, parent, wx.ID_ANY, _("About PixelFlasher"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         html = HtmlWindow(self, wx.ID_ANY, size=dip_size(self, 420, -1))
         if "gtk2" in wx.PlatformInfo or "gtk3" in wx.PlatformInfo:
             html.SetStandardFonts()
@@ -101,11 +82,36 @@ class AboutDlg(wx.Dialog):
         update_available = parse(VERSION) < parse(l_version)
         _bg, _fg, link_hex = theme.get_html_colours(surface="panel")
         if update_available:
-            update_text = f"<p><b>Update</b> <a style=\"color: {link_hex};\" href=\"https://github.com/badabing2005/PixelFlasher/releases/latest\">Version v{l_version}</a> is available.</p>"
+            update_text = _("<p><b>Update</b> <a style=\"color: %(link_hex)s;\" href=\"https://github.com/badabing2005/PixelFlasher/releases/latest\">Version v%(version)s</a> is available.</p>") % {
+                "link_hex": link_hex,
+                "version": l_version,
+            }
         else:
-            update_text = "<p> You're up to date! </p>"
+            update_text = _("<p> You're up to date! </p>")
 
-        txt = self.text.format(get_bundle_dir(), VERSION, update_text, link_hex)
+        by_text = _("By Badabing")
+        version_text = _("Version %s") % VERSION
+        fork_text = _("Fork the <a style=\"color: %s;\" href=\"https://github.com/badabing2005/PixelFlasher/fork\">project on GitHub</a> and help improve it for all!") % link_hex
+        beware_title = _("Beware!")
+        beware_donate = _("If you are asked to donate or pay money for this program, check your source.")
+        beware_free = _("This program is free, will always remain totally free, ad free, even donation free.")
+        txt = f'''
+<center>
+    <img src="{get_bundle_dir()}/images/icon-dark-64.png" width="64" height="64" alt="PixelFlasher">
+
+    <h1>PixelFlasher</h1>
+    <p>{by_text}</p>
+    <h3>{version_text}</h3>
+
+    {update_text}
+
+    <p>{fork_text}</p>
+
+    <p> {beware_title} </p>
+    <p> {beware_donate} </p>
+    <p> {beware_free}</p>
+</center>
+'''
         theme.set_themed_html(html, txt, surface="panel", extra_body_style="font-family: Arial;")
         ir = html.GetInternalRepresentation()
         html.SetMinSize((ir.GetWidth() + dip(self, 25), ir.GetHeight() + dip(self, 25)))

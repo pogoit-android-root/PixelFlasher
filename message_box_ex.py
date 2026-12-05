@@ -102,11 +102,18 @@ class MessageBoxEx(wx.Dialog):
 
         self._close_button_index = None
         if self.button_texts:
-            cancel_keywords = ("cancel", "abort", "no", "stop")
+            cancel_keywords = {
+                "cancel", "abort", "no", "stop",
+                _("Cancel").strip().lower(),
+                _("CANCEL").strip().lower(),
+                _("No").strip().lower(),
+                _("Abort").strip().lower(),
+                _("Stop").strip().lower(),
+            }
             for idx, label in enumerate(self.button_texts):
                 normalized = (label or "").strip().lower()
                 tokens = normalized.replace('-', ' ').replace('_', ' ').split()
-                if any(keyword == normalized or keyword in tokens for keyword in cancel_keywords):
+                if any(keyword and (keyword == normalized or keyword in tokens) for keyword in cancel_keywords):
                     self._close_button_index = idx
                     break
             if self._close_button_index is None:

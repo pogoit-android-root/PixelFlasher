@@ -37,6 +37,7 @@ import os
 from urllib.parse import urlparse
 
 import wx
+from i18n import _
 from ui_scaling import dip, attach_window_geometry, make_button
 
 
@@ -70,7 +71,7 @@ def show_factory_image_dialog(parent, title, instruction, root_label, nodes, siz
     button_sizer.AddStretchSpacer()
     button_sizer.Add(ok_button, 0, wx.RIGHT, 5)
     if download_button:
-        download_btn = make_button(dialog, wx.ID_ANY, "Download")
+        download_btn = make_button(dialog, wx.ID_ANY, _("Download"))
         button_sizer.Add(download_btn, 0, wx.RIGHT, 5)
     button_sizer.Add(cancel_button, 0)
     ok_button.Enable(False)
@@ -117,15 +118,15 @@ def show_factory_image_dialog(parent, title, instruction, root_label, nodes, siz
         launched = wx.LaunchDefaultBrowser(url)
         if launched:
             wx.MessageBox(
-                f"Opened in your browser. Use it to download:\n{filename}",
-                "Download in Browser",
+                _("Opened in your browser. Use it to download:\n%s") % filename,
+                _("Download in Browser"),
                 style=wx.OK | wx.ICON_INFORMATION,
                 parent=dialog,
             )
         else:
             wx.MessageBox(
-                f"Unable to open default browser for:\n{url}",
-                "Download Error",
+                _("Unable to open default browser for:\n%s") % url,
+                _("Download Error"),
                 style=wx.OK | wx.ICON_ERROR,
                 parent=dialog,
             )

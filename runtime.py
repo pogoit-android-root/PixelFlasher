@@ -166,7 +166,10 @@ _busy_state_listeners = []
 
 ROOTING_APP_PACKAGE_FALLBACKS = {
     'sukisu': ('com.sukisu.nova', 'com.sukisu.ultra'),
+    'bakasu': ('com.resukisu.resukisu', 'org.bakasu.bakasu'),
 }
+
+KSU_SU_MARKERS = ('kernelsu', 'ksu-next', 'sukisu', 'wild_ksu', 'wildksu', 'bakasu')
 
 # ============================================================================
 #                      Flashstation API Beta Helpers
@@ -1169,6 +1172,8 @@ def set_rooting_app_packages(packages) -> None:
     for phone in _phones or []:
         if hasattr(phone, '_sukisu_package'):
             phone._sukisu_package = None
+        if hasattr(phone, '_bakasu_package'):
+            phone._bakasu_package = None
         if hasattr(phone, '_rooting_app_packages_info'):
             phone._rooting_app_packages_info = None
 
@@ -1185,9 +1190,20 @@ def get_rooting_app_package_key(channel):
         'KernelSU-Next': 'ksu_next',
         'SukiSU': 'sukisu',
         'Wild_KSU': 'wild_ksu',
+        'BakaSU': 'bakasu',
         'APatch': 'apatch',
         'APatch Next': 'apatch_next'
     }.get(base_channel)
+
+
+# ============================================================================
+#                     Function is_ksu_su_version
+# ============================================================================
+def is_ksu_su_version(su_version) -> bool:
+    if not su_version:
+        return False
+    su_lower = str(su_version).lower()
+    return any(marker in su_lower for marker in KSU_SU_MARKERS)
 
 
 # ============================================================================
@@ -5833,8 +5849,8 @@ def get_canary_miner(branch: str,
                 }
                 nodes.append({'label': f['zip_filename'], 'data': data})
 
-        title = f"Select a {release_type} file"
-        instruction = f"Select a file from {release_type} to fetch"
+        title = _("Select a %s file") % release_type
+        instruction = _("Select a file from %s to fetch") % release_type
         root_label = release_type
         selected = show_factory_image_dialog(None, title, instruction, root_label, nodes, size=(700, 600), download_button=False)
         if not selected:
@@ -5872,8 +5888,8 @@ def select_pif_device(devices_data, default_selection=None, device_type="", show
         selected_device = show_device_selector(
             parent=None,
             devices=devices_data,
-            title=f"Select {device_type} Device",
-            message=f"Select a {device_type} device:",
+            title=_("Select %s Device") % device_type if device_type else _("Select Device"),
+            message=_("Select a %s device:") % device_type if device_type else _("Select a device:"),
             select_device=default_selection,
             show_filename=show_filename
         )
@@ -6115,7 +6131,7 @@ def get_beta_pif(device_model='random', force_version=None, state=None):
             return -1
 
         latest_date = dates[0][0]
-        newest_data = [source for _, source in dates]
+        newest_data = [source for _date, source in dates]
 
         def get_model_and_prod_list(data):
             for device in data.__dict__['devices']:
@@ -6130,7 +6146,7 @@ def get_beta_pif(device_model='random', force_version=None, state=None):
         # let the user have the option to select another source if they want
 
         # setup the dialog options
-        title = f"Select Beta print source"
+        title = _("Select Beta print source")
         message = ""
         size = (640, 380)
         button_texts = [_('Automatic'), _('OTA Image'), _('Factory Image'), _('GSI Image'), _('Flash Tool'), _("Cancel")]
@@ -6145,14 +6161,14 @@ def get_beta_pif(device_model='random', force_version=None, state=None):
         if not flashstation_data:
             disable_buttons.append(5)
 
-        message = '''
+        message = _('''
 # Available Beta sources<br/>
 - **Automatic:** PixelFlasher automatically chooses the most recent option.
 - **OTA:** Sourced from Pixel beta OTA images.
 - **Factory:** Sourced from Pixel beta factory images.
 - **GSI:** Sourced from Pixel GSI images.
 - **Flash Tool:** Sourced from Android Flash Tool (Flashstation API) beta factory images.
-'''
+''')
 
         # Additional message details
         message += f"<pre>"
@@ -6249,8 +6265,8 @@ def get_beta_pif(device_model='random', force_version=None, state=None):
                         selected_device = show_device_selector(
                             parent=None,
                             devices=devices,
-                            title="Select OTA Device",
-                            message="Select an OTA device:"
+                            title=_("Select OTA Device"),
+                            message=_("Select an OTA device:")
                         )
 
                         if selected_device:
@@ -6301,8 +6317,8 @@ def get_beta_pif(device_model='random', force_version=None, state=None):
                         selected_device = show_device_selector(
                             parent=None,
                             devices=devices,
-                            title="Select Factory Device",
-                            message="Select a Factory device:"
+                            title=_("Select Factory Device"),
+                            message=_("Select a Factory device:")
                         )
                         if selected_device:
                             selected_url = selected_device['url']
@@ -6354,8 +6370,8 @@ def get_beta_pif(device_model='random', force_version=None, state=None):
                         selected_device = show_device_selector(
                             parent=None,
                             devices=devices,
-                            title="Select Flash Tool Beta Device",
-                            message="Select a Flash Tool Beta device:"
+                            title=_("Select Flash Tool Beta Device"),
+                            message=_("Select a Flash Tool Beta device:")
                         )
                         if selected_device:
                             selected_url = selected_device['url']
@@ -9598,9 +9614,12 @@ def download_ksu_latest_release_asset(
             response_data = get_gh_release_object(user=user, repo=repo, include_prerelease=include_prerelease, latest_any=latest_any)
             if response_data is None:
                 # No releases found for selected type - prompt the user
-                release_type = "pre-releases" if include_prerelease else "releases"
-                prompt_msg = f"No {release_type} found for {user}/{repo}.\n\nWould you like to search in all releases (including older ones)?"
-                response = wx.MessageBox(prompt_msg, "No Releases Found", wx.YES_NO | wx.ICON_QUESTION)
+                prompt_msg = (
+                    _("No pre-releases found for %s/%s.\n\nWould you like to search in all releases (including older ones)?") % (user, repo)
+                    if include_prerelease
+                    else _("No releases found for %s/%s.\n\nWould you like to search in all releases (including older ones)?") % (user, repo)
+                )
+                response = wx.MessageBox(prompt_msg, _("No Releases Found"), wx.YES_NO | wx.ICON_QUESTION)
                 if response == wx.YES:
                     return download_ksu_latest_release_asset(
                         user=user, repo=repo, asset_name=asset_name,
@@ -9648,8 +9667,11 @@ def download_ksu_latest_release_asset(
                 elif custom_kernel == "WildKernels":
                     # Latest format: 6.1.57-android14-2023-12-Normal-AnyKernel3.zip
                     #                6.1.57-android14-2024-01-Bypass-AnyKernel3.zip
+                    #                5.10.101-android12-2022-05-BakaSU-AnyKernel3.zip
+                    #                5.10.101-android12-2022-05-KernelSU-AnyKernel3.zip
+                    #                5.10.101-android12-2022-05-KernelSU-Next-AnyKernel3.zip
                     # version_choice = True
-                    pattern = re.compile(rf"^{fixed_version}\.([0-9]+)-{base_name}-[0-9]{{4}}-[0-9]{{2}}-(?:Normal|Bypass)-AnyKernel3\.zip$")
+                    pattern = re.compile(rf"^{fixed_version}\.([0-9]+)-{base_name}-[0-9]{{4}}-[0-9]{{2}}-(?:Normal|Bypass|BakaSU|KernelSU|KernelSU-Next)-AnyKernel3\.zip$")
                     debug(f"Using pattern for {custom_kernel}: {pattern.pattern}")
                 else:
                     # Fallback pattern for other custom kernels
@@ -9818,15 +9840,15 @@ def download_ksu_latest_release_asset(
                     selected_asset = show_ksu_asset_selector(
                         parent=None,
                         assets=[item['asset'] for item in sorted_assets],
-                        title="Select KernelSU Asset",
-                        message=f"Multiple KernelSU assets found for {base_name}-{fixed_version}.x\nRequested version: {variable_version}",
+                        title=_("Select KernelSU Asset"),
+                        message=_("Multiple KernelSU assets found for %s-%s.x\nRequested version: %s") % (base_name, fixed_version, variable_version),
                         suggested_asset=suggested_asset,
                         initial_filter=f"{fixed_version}."
                     )
 
                     if selected_asset:
                         best_match = selected_asset
-                        selected_version, _, _ = extract_asset_info(
+                        selected_version, _unused1, _unused2 = extract_asset_info(
                             selected_asset['name'], pattern, custom_kernel, get_all
                         )
                         best_version = selected_version
@@ -9885,8 +9907,8 @@ def download_ksu_latest_release_asset(
 
         if not all_releases:
             print(f"⚠️ Automatic good match for asset {asset_name} not found in the latest release of {user}/{repo}")
-            prompt_msg = f"The asset '{asset_name}' was not found in the latest release of {user}/{repo}.\n\nWould you like to search in older releases?"
-            response = wx.MessageBox(prompt_msg, "Asset Not Found", wx.YES_NO | wx.ICON_QUESTION)
+            prompt_msg = _("The asset '%s' was not found in the latest release of %s/%s.\n\nWould you like to search in older releases?") % (asset_name, user, repo)
+            response = wx.MessageBox(prompt_msg, _("Asset Not Found"), wx.YES_NO | wx.ICON_QUESTION)
             if response == wx.YES:
                 return download_ksu_latest_release_asset(
                     user=user, repo=repo, asset_name=asset_name,
@@ -12513,6 +12535,7 @@ def get_rooting_app_apks() -> list | None:
                 'APatch',
                 "SukiSU",
                 "Wild_KSU",
+                "BakaSU",
                 "Magisk zygote64_32 canary",
                 "Magisk special 30600",
                 "Magisk special 27001",
@@ -12824,6 +12847,32 @@ def get_rooting_app_details(channel, include_variants: bool = False) -> MagiskAp
                 return
         except Exception as e:
             print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Exception during Wild_KSU processing")
+            traceback.print_exc()
+            return
+
+    elif channel == 'BakaSU':
+        try:
+            # https://github.com/Baka-SU/BakaSU/releases
+            releases = get_gh_release_object(user='Baka-SU', repo='BakaSU', latest_any=True, get_all_releases=True)
+            release = next((r for r in releases if not r.get('prerelease')), releases[0]) if releases else None
+            if release:
+                bakasu_pkg = get_rooting_app_package('bakasu') or 'com.resukisu.resukisu'
+                variants = _build_gh_rooting_app_apks(
+                    channel=channel,
+                    release=release,
+                    asset_name_pattern=r'^(?:BakaSU|ReSukiSU)(?!.*-debug\.apk$).*\.apk$',
+                    package_name=bakasu_pkg,
+                    match_arch=True,
+                )
+                if not variants:
+                    print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Could not find BakaSU APK")
+                    return
+                return variants if include_variants else variants[0]
+            else:
+                print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Could not find {channel} on GitHub")
+                return
+        except Exception as e:
+            print(f"\n❌ {datetime.now():%Y-%m-%d %H:%M:%S} ERROR: Exception during BakaSU processing")
             traceback.print_exc()
             return
 

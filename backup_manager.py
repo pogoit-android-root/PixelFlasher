@@ -182,15 +182,15 @@ class BackupManager(wx.Dialog, listmix.ColumnSorterMixin):
         info.Align = 0
         info.Width = -1
         info.SetWidth(-1)
-        info.Text = "SHA1"
+        info.Text = _("SHA1")
         self.list.InsertColumn(0, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Date"
+        info.Text = _("Date")
         self.list.InsertColumn(1, info)
 
         info.Align = wx.LIST_FORMAT_LEFT # 0
-        info.Text = "Firmware"
+        info.Text = _("Firmware")
         self.list.InsertColumn(2, info)
 
         if not self.device:
@@ -200,7 +200,7 @@ class BackupManager(wx.Dialog, listmix.ColumnSorterMixin):
         query = self.searchCtrl.GetValue().lower()
         if res == 0:
             self.backupCount = len(self.device.backups)
-            self.message_label.Label = f"{self.backupCount} Backups\n{self.sha1}"
+            self.message_label.Label = _("%s Backups\n%s") % (self.backupCount, self.sha1)
             i = 0
             items = self.device.backups.items()
             for key, data in items:
@@ -219,7 +219,7 @@ class BackupManager(wx.Dialog, listmix.ColumnSorterMixin):
                     # hide image
                     self.list.SetItemColumnImage(i, 0, -1)
                     i += 1
-            self.message_label.Label = f"{str(i)} / {self.backupCount} Backups\n{self.sha1}"
+            self.message_label.Label = _("%s / %s Backups\n%s") % (str(i), self.backupCount, self.sha1)
         self.list.SetColumnWidth(0, -2)
         grow_column(self.list, 0, 20)
         self.list.SetColumnWidth(1, -2)

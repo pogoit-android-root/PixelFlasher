@@ -50,7 +50,7 @@ from ui_scaling import dip, attach_window_geometry, get_mono_font, make_button, 
 
 class FileEditor(wx.Dialog):
     def __init__(self, parent, file_path, language='batch', width=1050, height=700):
-        super().__init__(parent=parent, title="File Editor", style=wx.DEFAULT_DIALOG_STYLE|wx.RESIZE_BORDER)
+        super().__init__(parent=parent, title=_("File Editor"), style=wx.DEFAULT_DIALOG_STYLE|wx.RESIZE_BORDER)
 
         self.file_path = file_path
         self.language = language

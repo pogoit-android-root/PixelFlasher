@@ -667,7 +667,7 @@ class PifManager(wx.Dialog):
                 self.force_first_api_checkbox.SetValue(self.config.pif['force_first_api'])
             with contextlib.suppress(KeyError):
                 self.first_api_value = self.config.pif['first_api_value_when_forced']
-                self.force_first_api_checkbox.SetToolTip(f"Forces First API value(s) to {self.first_api_value}")
+                self.force_first_api_checkbox.SetToolTip(_("Forces First API value(s) to %s") % self.first_api_value)
                 self.api_value_input.SetValue(str(self.first_api_value))
             with contextlib.suppress(KeyError):
                 self.sort_keys_checkbox.SetValue(self.config.pif['sort_keys'])
@@ -1355,7 +1355,7 @@ class PifManager(wx.Dialog):
                             existing_targets = [line.strip() for line in f.readlines() if line.strip()]
 
                     if target_name in existing_targets:
-                        wx.MessageBox(f"Target '{target_name}' already exists in the list.", "Target Exists", wx.OK | wx.ICON_WARNING)
+                        wx.MessageBox(_("Target '%s' already exists in the list.") % target_name, _("Target Exists"), wx.OK | wx.ICON_WARNING)
                         dlg.Destroy()
                         return
 
@@ -1376,7 +1376,7 @@ class PifManager(wx.Dialog):
                         print(f"Successfully added target: {target_name}")
                         self.console_stc.SetText(f"Added target: {target_name}")
                     else:
-                        wx.MessageBox(f"Failed to add target '{target_name}' to device.", "Error", wx.OK | wx.ICON_ERROR)
+                        wx.MessageBox(_("Failed to add target '%s' to device.") % target_name, _("Error"), wx.OK | wx.ICON_ERROR)
 
             dlg.Destroy()
 
@@ -1444,7 +1444,7 @@ class PifManager(wx.Dialog):
         if selected_text == _("TF Targets") or selected_index == wx.NOT_FOUND:
             return
         # confirm deletion
-        dlg = wx.MessageDialog(self, f"Are you sure you want to delete the target '{selected_text}'?\nThis will remove the target and its associated {self.pif_format} file from the device.", "Confirm Deletion", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING)
+        dlg = wx.MessageDialog(self, _("Are you sure you want to delete the target '%s'?\nThis will remove the target and its associated %s file from the device.") % (selected_text, self.pif_format), _("Confirm Deletion"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING)
         if dlg.ShowModal() == wx.ID_YES:
             try:
                 config_path = get_config_path()
@@ -1694,8 +1694,8 @@ class PifManager(wx.Dialog):
             device = get_phone()
             if device:
                 device_model = device.hardware
-            buttons_text = [_("Canary Device"), "Canary Emulator", "Beta Device", _("Cancel")]
-            radio_labels = ["Stable Channel (Recommended)", "Main Channel"]
+            buttons_text = [_("Canary Device"), _("Canary Emulator"), _("Beta Device"), _("Cancel")]
+            radio_labels = [_("Stable Channel (Recommended)"), _("Main Channel")]
             radio_initial_value = 1 if get_config().canary_miner_channel == 'stable' else 1
             dlg = MessageBoxEx(
                 parent=self,
@@ -2851,7 +2851,7 @@ class PifManager(wx.Dialog):
             else:
                 msg = _("Failed to extract fingerprint and security patch from partitions")
                 if results:
-                    msg += "\n\nExtracted data:\n"
+                    msg += _("\n\nExtracted data:\n")
                     for p, d in results.items():
                         msg += f"  {p}: fp={d.get('fingerprint', 'N/A')}, sp={d.get('security_patch', 'N/A')}\n"
                 wx.CallAfter(self.console_stc.SetValue, msg)
@@ -3312,7 +3312,7 @@ class PifManager(wx.Dialog):
         try:
             self.first_api_value = int(self.api_value_input.GetValue())
             self.config.pif['first_api_value_when_forced'] = self.first_api_value
-            self.force_first_api_checkbox.SetToolTip(f"Forces First API value(s) to {self.first_api_value}")
+            self.force_first_api_checkbox.SetToolTip(_("Forces First API value(s) to %s") % self.first_api_value)
         except ValueError:
             # Handle the case where the input is not a valid integer
             pass

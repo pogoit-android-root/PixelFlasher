@@ -42,6 +42,7 @@ import traceback
 import webbrowser
 import contextlib
 from datetime import datetime
+from typing import Optional
 from runtime import get_device_images_history_file_path, detect_encoding, puml, get_phone
 from i18n import _
 from ui_scaling import ModernButton, ModernSurfaceFrame, make_button
@@ -51,8 +52,10 @@ from ui_scaling import ModernButton, ModernSurfaceFrame, make_button
 #                               Class FilePickerComboBox
 # ============================================================================
 class FilePickerComboBox(wx.Panel):
-    def __init__(self, parent, dialog_title=_("Select a file"), wildcard="All files (*.*)|*.*"):
+    def __init__(self, parent, dialog_title=None, wildcard="All files (*.*)|*.*"):
         super(FilePickerComboBox, self).__init__(parent)
+        if dialog_title is None:
+            dialog_title = _("Select a file")
 
         self.history_file = get_device_images_history_file_path()
         self.dialog_title = dialog_title
@@ -290,10 +293,12 @@ class _ModernPickerBase(wx.Panel):
         id: int = wx.ID_ANY,
         path: str = "",
         message: str = "",
-        button_label: str = "Browse",
+        button_label: Optional[str] = None,
         button_width=None,
     ):
         super().__init__(parent, id=id)
+        if button_label is None:
+            button_label = _("Browse")
         self._message = message
         self._path = path or ""
         self._field_frame = ModernSurfaceFrame(self, field=True)
@@ -372,9 +377,11 @@ if sys.platform == "win32":
     class ResizableButtonDirPickerCtrl(_ModernPickerBase):
         # Custom DirPickerCtrl with modern Fluent browse button on Windows.
 
-        def __init__(self, parent, id=wx.ID_ANY, path="", message="Select a folder",
+        def __init__(self, parent, id=wx.ID_ANY, path="", message=None,
                     style=wx.DIRP_USE_TEXTCTRL | wx.DIRP_DIR_MUST_EXIST,
                     button_label=None, button_width=None):
+            if message is None:
+                message = _("Select a folder")
             self._picker_style = style
             super().__init__(
                 parent,
@@ -401,9 +408,11 @@ else:
     class ResizableButtonDirPickerCtrl(wx.DirPickerCtrl):
         # Custom DirPickerCtrl with ability to easily resize the browse button.
 
-        def __init__(self, parent, id=wx.ID_ANY, path="", message="Select a folder",
+        def __init__(self, parent, id=wx.ID_ANY, path="", message=None,
                      style=wx.DIRP_USE_TEXTCTRL | wx.DIRP_DIR_MUST_EXIST,
                      button_label=None, button_width=None):
+            if message is None:
+                message = _("Select a folder")
             super().__init__(parent, id, path, message, style=style)
 
             # Set button label if provided
@@ -436,9 +445,11 @@ if sys.platform == "win32":
     class ResizableButtonFilePickerCtrl(_ModernPickerBase):
         # Custom FilePickerCtrl with modern Fluent browse button on Windows.
 
-        def __init__(self, parent, id=wx.ID_ANY, path="", message="Select a file",
+        def __init__(self, parent, id=wx.ID_ANY, path="", message=None,
                      wildcard="All files (*.*)|*.*", style=wx.FLP_USE_TEXTCTRL,
                      button_label=None, button_width=None):
+            if message is None:
+                message = _("Select a file")
             self._wildcard = wildcard
             self._picker_style = style
             super().__init__(
@@ -477,9 +488,11 @@ else:
     class ResizableButtonFilePickerCtrl(wx.FilePickerCtrl):
         # Custom FilePickerCtrl with ability to easily resize the browse button.
 
-        def __init__(self, parent, id=wx.ID_ANY, path="", message="Select a file",
+        def __init__(self, parent, id=wx.ID_ANY, path="", message=None,
                      wildcard="All files (*.*)|*.*", style=wx.FLP_USE_TEXTCTRL,
                      button_label=None, button_width=None):
+            if message is None:
+                message = _("Select a file")
             super().__init__(parent, id, path, message, wildcard, style=style)
 
             # Set button label if provided

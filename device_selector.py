@@ -56,7 +56,11 @@ class DeviceSelectorDialog(wx.Dialog, listmix.ColumnSorterMixin):
     # ============================================================================
     #                               Function __init__
     # ============================================================================
-    def __init__(self, parent, devices, title=_("Select Device"), message=_("Select a device:"), select_device=None, show_filename=True):
+    def __init__(self, parent, devices, title=None, message=None, select_device=None, show_filename=True):
+        if title is None:
+            title = _("Select Device")
+        if message is None:
+            message = _("Select a device:")
         wx.Dialog.__init__(self, parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
 
         self.devices = devices
@@ -259,7 +263,7 @@ class DeviceSelectorDialog(wx.Dialog, listmix.ColumnSorterMixin):
 # ============================================================================
 #                               Function show_device_selector
 # ============================================================================
-def show_device_selector(parent, devices, title=_("Select Device"), message=_("Select a device:"), select_device=None, show_filename=True):
+def show_device_selector(parent, devices, title=None, message=None, select_device=None, show_filename=True):
     """
     Show device selector dialog and return selected device.
 
@@ -274,6 +278,10 @@ def show_device_selector(parent, devices, title=_("Select Device"), message=_("S
     Returns:
         Selected device dictionary or None if cancelled
     """
+    if title is None:
+        title = _("Select Device")
+    if message is None:
+        message = _("Select a device:")
     if not devices:
         wx.MessageBox(_("No devices available."), _("Error"), wx.OK | wx.ICON_ERROR, parent)
         return None
